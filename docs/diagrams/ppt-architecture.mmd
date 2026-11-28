@@ -1,0 +1,54 @@
+%% PPT 5장. 아키텍처 (제출본 기준, 2026-11-29 develop). 목표 설계(배포·Docker·유료 LLM·날씨 연결)는 SDD 그림 2-1
+%% 노란색 = LLM을 쓰는 부분(해석·이유), 초록색 = 규칙 엔진(장소 선택·시간 계산·검증), 회색 점선 = 준비됐지만 코스에 미연결
+%% PNG 생성 (저장소 루트): npx -p @mermaid-js/mermaid-cli@11.4.2 mmdc -c docs/diagrams/mermaid.config.json -s 2 -b white -i docs/diagrams/ppt-architecture.mmd -o docs/images/ppt-architecture.png
+flowchart TB
+  FE["<b>브라우저 — COMP-01 Frontend</b> (React + Vite)<br/>채팅 · 조건 카드 · 타임라인 · 카카오맵 · 장소 상세 · 수정"]
+
+  subgraph SERVER["FastAPI 서버 하나 (로컬 실행)"]
+    direction TB
+    R["<b>API 계층 — COMP-02</b><br/>REST API · SessionStore(메모리, 30분 만료)"]
+    subgraph APP["애플리케이션"]
+      direction LR
+      EX["<b>조건 추출</b> COMP-03<br/>실패 시 규칙 파서"]
+      CS["<b>코스 생성</b> CourseService"]
+      ADJ["<b>대화형 수정</b><br/>빼기·바꾸기·체류 늘리기"]
+      EXP["<b>추천 이유</b> COMP-08<br/>실패 시 템플릿"]
+    end
+    subgraph ENGINE["코스 엔진 — 규칙 기반"]
+      direction LR
+      RET["후보 검색<br/>COMP-04"] --> SCH["일정 배치<br/>COMP-05"] --> VAL["검증<br/>COMP-07"]
+      TT["도보 이동시간<br/>COMP-06"]
+    end
+    subgraph INFRA["인프라"]
+      direction LR
+      AI["<b>AIService</b> COMP-09<br/>시간 제한 · 재시도 · 스키마 검증"]
+      REPO["<b>PlaceRepository</b> COMP-10<br/>인터페이스 · SQLite 구현"]
+      WX["날씨 판정 COMP-12<br/>준비됨 · 코스 미연결"]
+    end
+  end
+
+  GEM["Google Gemini<br/>gemini-3.5-flash-lite"]
+  DB[("SQLite DB v3<br/>4개 권역 630곳 · 출처·이용조건")]
+  PIPE["적재 파이프라인 COMP-11<br/>TourAPI → DB"]
+
+  FE -->|"JSON (REST)"| R
+  R --> APP
+  CS --> ENGINE
+  ADJ --> ENGINE
+  SCH -.-> TT
+  ENGINE --> REPO
+  EX --> AI
+  EXP --> AI
+  ADJ --> AI
+  AI --> GEM
+  REPO --> DB
+  PIPE --> DB
+
+  classDef llm fill:#FFF2CC,stroke:#BF9000,color:#000
+  classDef rule fill:#E2EFDA,stroke:#548235,color:#000
+  classDef base fill:#EEF3FA,stroke:#1F3864,color:#000
+  classDef future fill:#F2F2F2,stroke:#A6A6A6,stroke-dasharray:5 5,color:#7F7F7F
+  class EX,EXP,ADJ,AI,GEM llm
+  class RET,SCH,VAL,TT,CS rule
+  class FE,R,REPO,DB,PIPE base
+  class WX future

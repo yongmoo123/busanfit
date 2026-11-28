@@ -1,0 +1,55 @@
+%% PPT 3장. 유스케이스 다이어그램 (제출본 기준, 2026-11-29). 원본 그림: SRS 그림 1(images/srs/media/fig1_uc_diagram.png)
+%% 핵심 유스케이스 3개(UC-001·003·005)를 강조하고, 코스 생성에 연결하지 않은 기상청 API는 향후 과제(DEC-036)로 점선 표시
+%% PNG 생성 (저장소 루트): npx -p @mermaid-js/mermaid-cli@11.4.2 mmdc -c docs/diagrams/mermaid.config.json -s 2 -b white -i docs/diagrams/ppt-usecase.mmd -o docs/images/ppt-usecase.png
+flowchart LR
+  USER["사용자<br/>«actor»"]
+  ADMIN["관리자<br/>«actor»"]
+
+  subgraph SYS["부산핏(BusanFit) 시스템 — 제출본"]
+    direction TB
+    UC1(["<b>UC-001</b><br/>조건 입력·제약 분석<br/>(되묻기)"])
+    UC2(["UC-002<br/>조건 확인·수정"])
+    UC3(["<b>UC-003</b><br/>코스 생성"])
+    UC4(["UC-004<br/>코스 조회(타임라인·지도)"])
+    UC5(["<b>UC-005</b><br/>코스 조정<br/>(정보 없는 장소 포함·대화형 수정)"])
+    UC6(["UC-006<br/>장소 상세·출처 확인"])
+    UC7(["UC-007<br/>공공데이터 갱신(수동 적재)"])
+  end
+
+  subgraph EXT[" "]
+    direction TB
+    LLM["«system»<br/>LLM API (Gemini)"]
+    KMA["«system»<br/>기상청 API<br/>(향후 과제)"]
+    MAP["«system»<br/>지도 API(카카오)"]
+    PUB["«system»<br/>공공데이터 API(TourAPI)"]
+  end
+
+  USER --- UC1
+  USER --- UC2
+  USER --- UC3
+  USER --- UC4
+  USER --- UC5
+  ADMIN --- UC7
+
+  UC3 -. "«include»" .-> UC1
+  UC5 -. "«extend»" .-> UC3
+  UC6 -. "«extend»" .-> UC4
+
+  UC1 --- LLM
+  UC3 ---|추천 이유| LLM
+  UC5 ---|수정 의도 해석| LLM
+  UC4 --- MAP
+  UC7 --- PUB
+  UC3 -.-|"DEC-036"| KMA
+
+  classDef core fill:#FFE699,stroke:#BF9000,stroke-width:3px,color:#000
+  classDef normal fill:#EEF3FA,stroke:#1F3864,color:#000
+  classDef ext fill:#FFFFFF,stroke:#1F3864,color:#000
+  classDef future fill:#F2F2F2,stroke:#A6A6A6,stroke-dasharray:5 5,color:#7F7F7F
+  classDef actor fill:#FFFFFF,stroke:#FFFFFF,color:#000
+  class UC1,UC3,UC5 core
+  class UC2,UC4,UC6,UC7 normal
+  class LLM,MAP,PUB ext
+  class KMA future
+  class USER,ADMIN actor
+  style EXT fill:#FFFFFF,stroke:#FFFFFF
