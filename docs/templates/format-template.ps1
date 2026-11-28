@@ -1,0 +1,71 @@
+﻿# 제출용 docx를 교수님 템플릿 서식(표지·표 머리글)에 맞춘다. format-tables.ps1 다음에 실행 (Windows + Word)
+# 사용: powershell -ExecutionPolicy Bypass -File docs/templates/format-template.ps1 build/01_...docx [...]
+param([Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)][string[]]$Paths)
+$NAVY = 7949855      # RGB(31,78,121) #1F4E79
+$BLUE = 12419407     # RGB(79,129,189) #4F81BD
+$GRAY = 6710886      # #666666
+$LIGHT = 16247513    # RGB(217,234,247) #D9EAF7
+$WHITE = 16777215
+$word = New-Object -ComObject Word.Application
+$word.Visible = $false
+try {
+    foreach ($p in $Paths) {
+        $full = (Resolve-Path $p).Path
+        $doc = $word.Documents.Open($full)
+        # 표지 제목 3줄
+        $specs = @(@(24, $true, $NAVY, 90), @(15, $false, $BLUE, 0), @(10, $false, $GRAY, 22))
+        for ($i = 1; $i -le 3; $i++) {
+            $para = $doc.Paragraphs.Item($i)
+            $s = $specs[$i - 1]
+            $para.Alignment = 1
+            $para.Range.Font.Size = $s[0]; $para.Range.Font.Bold = [int]$s[1]; $para.Range.Font.Color = $s[2]
+            $para.SpaceBefore = $s[3]; $para.SpaceAfter = 4
+        }
+        # 표지 표: 첫 칸 하늘색, 굵게 하지 않음, 머리글 반복 없음
+        $cover = $doc.Tables.Item(1)
+        $cover.Rows.Item(1).HeadingFormat = $false
+        foreach ($row in $cover.Rows) {
+            $row.Range.Font.Bold = $false; $row.Range.Font.Size = 10; $row.Range.Font.Color = -16777216
+            $row.Cells.Item(1).Shading.BackgroundPatternColor = $LIGHT
+            try { $row.Cells.Item(2).Shading.BackgroundPatternColor = -16777216 } catch {}
+        }
+        # 표지 다음 '문서 관리'는 새 쪽에서 시작
+        foreach ($para in $doc.Paragraphs) {
+            if ($para.Range.Text.Trim() -eq '문서 관리') { $para.PageBreakBefore = $true; break }
+        }
+        # 나머지 표: 남색 머리글·흰 글씨, 본문 9pt
+        for ($k = 2; $k -le $doc.Tables.Count; $k++) {
+            $t = $doc.Tables.Item($k)
+            $t.Range.Font.Size = 9
+            $h = $t.Rows.Item(1)
+            $h.Shading.BackgroundPatternColor = $NAVY
+            $h.Range.Font.Color = $WHITE
+            $h.Range.Font.Bold = $true
+        }
+        # 가로로 긴 그림(SDD 4-1(c)·4-2(b))은 그 쪽만 가로 방향으로
+        $wide = @('그림 4-1(c)', '그림 4-2(b)')
+        foreach ($prefix in $wide) {
+            $cap = $null
+            foreach ($para in $doc.Paragraphs) { if ($para.Range.Text.Trim().StartsWith($prefix)) { $cap = $para; break } }
+            if ($cap -eq $null) { continue }
+            $img = $cap.Previous()
+            while ($img -ne $null -and $img.Range.InlineShapes.Count -eq 0) { $img = $img.Previous() }
+            if ($img -eq $null) { continue }
+            $r = $img.Range; $r.Collapse(1); $r.InsertBreak(2)
+            $r2 = $cap.Range; $r2.Collapse(0); $r2.InsertBreak(2)
+            $sec = $img.Range.Sections.Item(1)
+            $next = $doc.Sections.Item($sec.Index + 1)
+            $next.PageSetup.Orientation = 0
+            $sec.PageSetup.Orientation = 1
+            $usable = $sec.PageSetup.PageWidth - $sec.PageSetup.LeftMargin - $sec.PageSetup.RightMargin
+            $maxH = $sec.PageSetup.PageHeight - $sec.PageSetup.TopMargin - $sec.PageSetup.BottomMargin - 90
+            $shape = $img.Range.InlineShapes.Item(1)
+            $shape.LockAspectRatio = -1
+            $shape.Width = $usable
+            if ($shape.Height -gt $maxH) { $shape.Height = $maxH }
+        }
+        $doc.Save()
+        $doc.Close()
+        Write-Output "template: $full"
+    }
+} finally { $word.Quit() }

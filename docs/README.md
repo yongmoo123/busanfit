@@ -71,7 +71,15 @@ pandoc docs/sdd.md -f gfm -o build/02_설계서SDD_5팀_부산핏_v0.2.docx --re
 powershell -ExecutionPolicy Bypass -File docs/templates/format-tables.ps1 build/01_요구사항명세서SRS_5팀_부산핏.docx build/02_설계서SDD_5팀_부산핏.docx ...
 ```
 
-후처리는 모든 표에 테두리·머리글 음영을 넣고, ID 칸(TC-001 등)을 줄바꿈하지 않게 한 뒤 칸 너비를 내용과 페이지 폭에 맞춘다. 2026-11-19 시험 변환 결과: SRS 20쪽, SDD 30쪽, 테스트 보고서 7쪽, 계획서 11쪽.
+후처리는 모든 표에 테두리·머리글 음영을 넣고, ID 칸(TC-001 등)을 줄바꿈하지 않게 한 뒤 칸 너비를 내용과 페이지 폭에 맞춘다.
+
+그다음 교수님 템플릿 서식(`03_테스트_보고서_템플릿.docx`와 기존 제출 docx)에 맞춘다(2026-11-29).
+
+```text
+powershell -ExecutionPolicy Bypass -File docs/templates/format-template.ps1 build/01_요구사항명세서SRS_5팀_부산핏.docx build/02_설계서SDD_5팀_부산핏.docx ...
+```
+
+표지 제목 3줄(24pt 남색·15pt 파랑·10pt 회색, 가운데), 표지 표 첫 칸 하늘색, 표지 다음 '문서 관리'부터 새 쪽, 나머지 표 머리글 남색·흰 글씨·본문 9pt로 맞춘다. 가로로 긴 SDD 그림 4-1(c)·4-2(b)는 그 쪽만 가로 방향으로 바꿔 크게 넣는다. pandoc 결과마다 **한 번만** 실행한다(다시 실행하면 쪽 나눔이 겹친다). 2026-11-29 시험 변환: SRS 18쪽, SDD 30쪽, 테스트 보고서 12쪽, 계획서 11쪽. 2026-11-19 시험 변환 결과: SRS 20쪽, SDD 30쪽, 테스트 보고서 7쪽, 계획서 11쪽.
 
 `br-to-linebreak.lua`는 표 셀 안의 `<br>`을 Word 줄바꿈으로 바꾼다. 이 필터를 빼면 pandoc이 `<br>`을 버려 여러 줄 셀이 한 줄로 붙는다.
 
