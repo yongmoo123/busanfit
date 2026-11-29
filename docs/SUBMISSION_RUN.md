@@ -1,10 +1,14 @@
 # 제출용 실행 방법 — BusanFit (DEC-031)
 
-정리일: 2026-11-26. 기준: develop(`03803bd`, #87 병합 후). DB는 **v3 `busanfit_v3.sqlite3`(4개 권역 630곳)**, 지원 범위는 **해운대·서면·광안리·남포 4개 권역, 도보(WALK)**다(DEC-028·DEC-032). v1.0 태그 시점에 커밋·DB SHA·검사 결과를 다시 확인한다.
+정리일: 2026-11-29(빠른 실행·키 포함 DEC-037 반영, 처음 정리 2026-11-26). 기준: develop(`03803bd`, #87 병합 후). DB는 **v3 `busanfit_v3.sqlite3`(4개 권역 630곳)**, 지원 범위는 **해운대·서면·광안리·남포 4개 권역, 도보(WALK)**다(DEC-028·DEC-032). v1.0 태그 시점에 커밋·DB SHA·검사 결과를 다시 확인한다.
+
+## 0. 빠른 실행 (Windows, DEC-037)
+
+압축을 푼 폴더에서 `1_설치.cmd` → `2_서버실행.cmd` → `3_화면실행.cmd` 순서로 더블클릭한다. 각 파일은 `scripts/`의 PowerShell 스크립트를 실행 정책 우회로 부른다. 설치는 `.venv`·백엔드 패키지·`npm ci`·DB SHA 확인을, 서버 실행은 DB 경로 설정과 `backend/.env`(있으면 `--env-file`)를, 화면 실행은 Vite와 브라우저 열기를 한다. 요약 안내는 루트 `실행방법.txt`. 아래 절은 수동 실행·문제 확인용이다.
 
 ## 1. 제출 압축에 넣을 파일
 
-v1.0 태그 시점의 **소스 전체**와 아래 공유 DB 두 파일, 이 안내를 함께 넣는다. DB는 Git에 올리지 않고 **제출 압축에만** 포함한다(DEC-005·DEC-031). `.env`·API 키·`.venv`·`node_modules`는 넣지 않는다.
+v1.0 태그 시점의 **소스 전체**와 아래 공유 DB 두 파일, 이 안내를 함께 넣는다. DB는 Git에 올리지 않고 **제출 압축에만** 포함한다(DEC-005·DEC-031). `.env`·API 키·`.venv`·`node_modules`는 넣지 않는다. API 키 파일(`backend/.env`·`frontend/.env`)은 DEC-037에 따라 **제출 압축에만** 넣는다(2026-12-31 회수).
 
 ```text
 busanfit/
@@ -17,6 +21,9 @@ busanfit/
   contracts/
   evaluation/
   docs/SUBMISSION_RUN.md       이 안내
+  실행방법.txt, 1_설치.cmd, 2_서버실행.cmd, 3_화면실행.cmd, scripts/   원클릭 실행 (DEC-037)
+  backend/.env                 Gemini 키·모델 (제출 압축에만, DEC-037)
+  frontend/.env                카카오 지도 JS 키 (제출 압축에만, DEC-037)
   data/share/busanfit_v3.sqlite3
   data/share/busanfit_v3.txt   SHA-256·권역별 건수·만든 방법
 ```
@@ -123,7 +130,7 @@ macOS/Linux: `npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173`
 
 - 접속 주소: **<http://127.0.0.1:5173>** (프론트). API는 Vite `/api` 프록시로 `http://127.0.0.1:8000`에 전달된다.
 - 다른 API 서버를 쓰면 Vite 시작 전에 `$env:BUSANFIT_API_TARGET = 'http://127.0.0.1:8001'`처럼 설정한다.
-- 지도는 `VITE_KAKAO_JS_KEY`(Vite 시작 전 셸에 설정. Vite는 서버와 달리 `frontend/.env`도 스스로 읽는다)와 카카오 앱의 사이트 도메인에 `http://127.0.0.1:5173` 등록이 필요하다. 키가 없으면 지도만 보이지 않고 타임라인·코스는 동작한다. 키는 제공하지 않는다.
+- 지도는 `VITE_KAKAO_JS_KEY`(Vite 시작 전 셸에 설정. Vite는 서버와 달리 `frontend/.env`도 스스로 읽는다)와 카카오 앱의 사이트 도메인에 `http://127.0.0.1:5173` 등록이 필요하다. 키가 없으면 지도만 보이지 않고 타임라인·코스는 동작한다. 제출 압축에는 `frontend/.env`에 키가 들어 있고 두 주소(`127.0.0.1:5173`·`localhost:5173`)가 등록돼 있다(DEC-037, 2026-12-31 회수).
 
 ## 8. 종료
 
