@@ -1,0 +1,27 @@
+%% PPT 7장. SD-01 코스 생성 요약 (발표용). 상세: SDD 그림 4-2(b) docs/diagrams/sdd-4-2-sd01-course-generation.mmd
+%% PNG 생성 (저장소 루트): npx -p @mermaid-js/mermaid-cli@11.4.2 mmdc -c docs/diagrams/mermaid.ppt.json -s 2 -b white -i docs/diagrams/ppt-sequence.mmd -o docs/images/ppt-sequence.png
+sequenceDiagram
+  actor U as 사용자
+  participant CS as 코스 서비스
+  participant EN as 코스 엔진
+  participant DB as DB
+  participant EX as 추천 이유
+  participant AI as LLM
+
+  U->>CS: 코스 만들기
+  CS->>EN: ① 후보 검색
+  EN->>DB: 반경 1.5 km 조회
+  loop 최대 3회 재구성
+    CS->>EN: ② 일정 배치
+    CS->>EN: ③ 검증
+    EN-->>CS: 위반 장소 빼고 다시
+  end
+  CS->>EX: ④ 추천 이유
+  EX->>AI: 사실 선택 요청
+  alt 성공
+    AI-->>EX: 사실 선택
+  else 실패 시
+    Note over EX: 템플릿 문장
+  end
+  EX-->>CS: 이유가 붙은 코스
+  CS-->>U: 타임라인 · 지도
