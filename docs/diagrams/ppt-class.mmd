@@ -37,7 +37,7 @@ classDiagram
   CourseService --> PlaceRetriever
   CourseService --> CourseScheduler
   CourseService --> CourseValidator
-  CourseService --> ExplanationGenerator
+  CourseService ..> ExplanationGenerator : API가 이어서 호출
   PlaceRetriever --> PlaceRepository
   CourseValidator --> PlaceRepository
   CourseScheduler --> TravelTimeProvider
