@@ -59,7 +59,7 @@ try {
             # 칸 너비 지정(%): 설명이 긴 칸을 넓혀 표 길이를 줄인다
             $heads = @(); foreach ($c in $h.Cells) { $heads += $c.Range.Text.Trim([char]7, [char]13, ' ') }
             $plan = $null
-            if ($heads.Count -eq 9 -and $heads[0] -eq 'TC ID') { $plan = @(7, 7, 9, 9, 11, 14, 29, 6, 8) }
+            if ($heads.Count -eq 9 -and $heads[0] -eq 'TC ID') { $plan = @(7, 7, 9, 8, 10, 13, 27, 7, 12) }
             elseif ($heads.Count -eq 7 -and $heads[0] -eq 'AC ID') { $plan = @(7, 15, 9, 12, 8, 7, 42) }
             elseif ($heads.Count -eq 6 -and $heads[0] -eq 'NFR ID') { $plan = @(8, 10, 15, 13, 34, 20) }
             if ($plan -ne $null) {
