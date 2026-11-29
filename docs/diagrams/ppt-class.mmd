@@ -1,0 +1,50 @@
+%% PPT 6장. 코스 엔진 핵심 클래스 요약 (발표용). 상세: SDD 그림 4-1(c) docs/diagrams/sdd-4-1-class-course-engine.mmd
+%% 한글 역할은 스테레오타입(«...»)으로 적는다(클래스 칸 안의 한글은 Mermaid가 폭을 잘못 계산해 줄이 깨짐)
+%% PNG 생성 (저장소 루트): npx -p @mermaid-js/mermaid-cli@11.4.2 mmdc -c docs/diagrams/mermaid.config.json -s 3 -b white -i docs/diagrams/ppt-class.mmd -o docs/images/ppt-class.png
+classDiagram
+  direction LR
+  class CourseService {
+    <<코스 생성 조율>>
+  }
+  class PlaceRetriever {
+    <<후보 검색>>
+  }
+  class CourseScheduler {
+    <<일정 배치>>
+  }
+  class CourseValidator {
+    <<검증>>
+  }
+  class PlaceRepository {
+    <<interface>>
+  }
+  class TravelTimeProvider {
+    <<interface>>
+  }
+  class SqlitePlaceRepository {
+    <<SQLite DB v3>>
+  }
+  class WalkingTravelTimeProvider {
+    <<도보 이동시간>>
+  }
+  class ExplanationGenerator {
+    <<추천 이유>>
+  }
+  class AIService {
+    <<interface>>
+  }
+
+  CourseService --> PlaceRetriever
+  CourseService --> CourseScheduler
+  CourseService --> CourseValidator
+  CourseService --> ExplanationGenerator
+  PlaceRetriever --> PlaceRepository
+  CourseValidator --> PlaceRepository
+  CourseScheduler --> TravelTimeProvider
+  PlaceRepository <|.. SqlitePlaceRepository
+  TravelTimeProvider <|.. WalkingTravelTimeProvider
+  ExplanationGenerator --> AIService
+
+  style PlaceRepository fill:#FFE699,stroke:#BF9000,stroke-width:3px
+  style TravelTimeProvider fill:#FFE699,stroke:#BF9000,stroke-width:3px
+  style AIService fill:#FFF2CC,stroke:#BF9000,stroke-width:2px
