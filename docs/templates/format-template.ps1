@@ -42,13 +42,17 @@ try {
             if ($first -eq 'Use Case ID') {
                 $t.Rows.Item(1).HeadingFormat = $false
                 $t.AllowAutoFit = $false
+                # 모든 유스케이스 표를 같은 너비·같은 칸 크기로(쪽 너비, 20:80)
+                $ups = $doc.Sections.Item(1).PageSetup
+                $uw = $ups.PageWidth - $ups.LeftMargin - $ups.RightMargin
+                $t.PreferredWidthType = 3; $t.PreferredWidth = $uw
                 foreach ($row in $t.Rows) {
                     $row.Range.Font.Color = -16777216
                     $row.Cells.Item(1).Range.Font.Bold = $false
                     $row.Cells.Item(1).Shading.BackgroundPatternColor = $LIGHT
                     try { $row.Cells.Item(2).Shading.BackgroundPatternColor = -16777216 } catch {}
-                    $row.Cells.Item(1).PreferredWidthType = 2; $row.Cells.Item(1).PreferredWidth = 20
-                    try { $row.Cells.Item(2).PreferredWidthType = 2; $row.Cells.Item(2).PreferredWidth = 80 } catch {}
+                    $row.Cells.Item(1).Width = [Math]::Round($uw * 0.2, 1)
+                    try { $row.Cells.Item(2).Width = [Math]::Round($uw * 0.8, 1) } catch {}
                 }
                 continue
             }
@@ -76,7 +80,7 @@ try {
         # 쪽을 넘는 그림은 쪽 안에 맞게 줄인다(예: SDD 그림 AD-01 활동 다이어그램)
         $ps = $doc.Sections.Item(1).PageSetup
         $maxW = $ps.PageWidth - $ps.LeftMargin - $ps.RightMargin
-        $maxH0 = $ps.PageHeight - $ps.TopMargin - $ps.BottomMargin - 60
+        $maxH0 = $ps.PageHeight - $ps.TopMargin - $ps.BottomMargin - 150   # 제목·그림 설명 줄이 같은 쪽에 들어가게
         foreach ($sh in $doc.InlineShapes) {
             $sh.LockAspectRatio = -1
             if ($sh.Width -gt $maxW) { $sh.Width = $maxW }
