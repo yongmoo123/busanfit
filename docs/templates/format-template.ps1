@@ -34,13 +34,53 @@ try {
             if ($para.Range.Text.Trim() -eq '문서 관리') { $para.PageBreakBefore = $true; break }
         }
         # 나머지 표: 남색 머리글·흰 글씨, 본문 9pt
+        # 단, 유스케이스 명세처럼 '항목 | 내용' 표는 원본처럼 왼쪽 칸 하늘색·머리글 없음
         for ($k = 2; $k -le $doc.Tables.Count; $k++) {
             $t = $doc.Tables.Item($k)
             $t.Range.Font.Size = 9
+            $first = $t.Cell(1, 1).Range.Text.Trim([char]7, [char]13, ' ')
+            if ($first -eq 'Use Case ID') {
+                $t.Rows.Item(1).HeadingFormat = $false
+                $t.AllowAutoFit = $false
+                foreach ($row in $t.Rows) {
+                    $row.Range.Font.Color = -16777216
+                    $row.Cells.Item(1).Range.Font.Bold = $false
+                    $row.Cells.Item(1).Shading.BackgroundPatternColor = $LIGHT
+                    try { $row.Cells.Item(2).Shading.BackgroundPatternColor = -16777216 } catch {}
+                    $row.Cells.Item(1).PreferredWidthType = 2; $row.Cells.Item(1).PreferredWidth = 20
+                    try { $row.Cells.Item(2).PreferredWidthType = 2; $row.Cells.Item(2).PreferredWidth = 80 } catch {}
+                }
+                continue
+            }
             $h = $t.Rows.Item(1)
             $h.Shading.BackgroundPatternColor = $NAVY
             $h.Range.Font.Color = $WHITE
             $h.Range.Font.Bold = $true
+            # 칸 너비 지정(%): 설명이 긴 칸을 넓혀 표 길이를 줄인다
+            $heads = @(); foreach ($c in $h.Cells) { $heads += $c.Range.Text.Trim([char]7, [char]13, ' ') }
+            $plan = $null
+            if ($heads.Count -eq 9 -and $heads[0] -eq 'TC ID') { $plan = @(7, 7, 9, 9, 11, 14, 29, 6, 8) }
+            elseif ($heads.Count -eq 7 -and $heads[0] -eq 'AC ID') { $plan = @(7, 15, 9, 12, 8, 7, 42) }
+            elseif ($heads.Count -eq 6 -and $heads[0] -eq 'NFR ID') { $plan = @(8, 10, 15, 13, 34, 20) }
+            if ($plan -ne $null) {
+                $t.AllowAutoFit = $false
+                $t.PreferredWidthType = 2; $t.PreferredWidth = 100
+                foreach ($row in $t.Rows) {
+                    for ($ci = 1; $ci -le $row.Cells.Count -and $ci -le $plan.Count; $ci++) {
+                        $row.Cells.Item($ci).PreferredWidthType = 2
+                        $row.Cells.Item($ci).PreferredWidth = $plan[$ci - 1]
+                    }
+                }
+            }
+        }
+        # 쪽을 넘는 그림은 쪽 안에 맞게 줄인다(예: SDD 그림 AD-01 활동 다이어그램)
+        $ps = $doc.Sections.Item(1).PageSetup
+        $maxW = $ps.PageWidth - $ps.LeftMargin - $ps.RightMargin
+        $maxH0 = $ps.PageHeight - $ps.TopMargin - $ps.BottomMargin - 60
+        foreach ($sh in $doc.InlineShapes) {
+            $sh.LockAspectRatio = -1
+            if ($sh.Width -gt $maxW) { $sh.Width = $maxW }
+            if ($sh.Height -gt $maxH0) { $sh.Height = $maxH0 }
         }
         # 가로로 긴 그림(SDD 4-1(c)·4-2(b))은 그 쪽만 가로 방향으로
         $wide = @('그림 4-1(c)', '그림 4-2(b)')
