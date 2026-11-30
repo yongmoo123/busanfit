@@ -75,7 +75,7 @@ Software Requirements Specification (SRS)
 
 - Client: PC Chrome/Edge 최신 버전, 모바일 브라우저(Chrome·Safari, 화면 폭 360px 이상 반응형)
 
-- Server: Linux / Docker, Python 3.12 + FastAPI (DEC-011)
+- Server: Python 3.12 + FastAPI (DEC-011). 제출본은 로컬 실행(Windows), Linux·Docker 배포는 향후 확장(DEC-028)
 
 - External AI/API: LLM API(개발·시연·평가: Gemini `gemini-3.5-flash-lite` 무료 티어, 가상 입력만 / 향후 배포: 유료 소형 모델, DEC-030), 한국관광공사 TourAPI, 공공데이터포털 API, 기상청 단기예보 API, 카카오맵 JavaScript API
 
@@ -339,7 +339,7 @@ FR-002·004·018의 동행 보완은 [DEC-022](DECISIONS.md#dec-022-영유아-�
 | FR-009      | UC-003         | COMP-05, COMP-06, COMP-07 | TC-009    | 부분 구현 (도보만, 대중교통·자차 향후, DEC-028) |
 | FR-010      | UC-003         | COMP-05                   | TC-010    | 향후 (DEC-036) |
 | FR-011      | UC-004         | COMP-01                   | TC-011    | 구현 |
-| FR-012      | UC-003, UC-006 | COMP-08, COMP-09          | TC-012    | 구현 (LLM 추천 이유 실행 앱 연결 #96) |
+| FR-012      | UC-003, UC-006 | COMP-08, COMP-09          | TC-012    | 구현 |
 | FR-013      | UC-005         | COMP-02, COMP-04          | TC-013    | 구현 (명시적 동의, DEC-033) |
 | FR-014      | UC-005         | COMP-02, COMP-01          | TC-014    | 부분 구현 (①② 구현, ③ 날씨 향후, DEC-036) |
 | FR-015      | UC-005         | COMP-03, COMP-05, COMP-07 | TC-015    | 구현 (빼기·바꾸기·체류 늘리기, 실내로는 향후) |
