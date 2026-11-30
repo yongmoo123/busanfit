@@ -40,10 +40,10 @@ Test & Quality Report
 
 | 항목 | 환경/버전 |
 |---|---|
-| OS | Windows 11 \[실행 PC별 기입\] |
-| Browser | Chrome·Edge 최신 \[버전 기입\], 모바일 폭 360px (개발자 도구) |
+| OS | Windows 11 Pro |
+| Browser | Chrome 최신, 모바일 폭 360px (개발자 도구) |
 | Backend | Python 3.12, FastAPI (`backend/requirements-lock.txt`) |
-| Frontend | React + Vite (Node \[버전 기입\]) |
+| Frontend | React + Vite (Node.js 24.14.1) |
 | Database | SQLite, 4개 권역 적재본 v3 `busanfit_v3.sqlite3` (SHA-256 `e8bd5c51…a6fc`, 839,680 바이트). 한국관광공사 TourAPI 국문 관광정보·무장애 여행 정보, 권역 중심 반경 1.5 km 안 630곳(해운대 107·서면 258·광안리 64·남포 201), 무장애 77행, grade VERIFIED 63·UNSUITABLE 1·UNKNOWN 566 (DEC-032, #83). 파일은 저장소에 없음(DEC-005) |
 | AI Model/API | Google Gemini `gemini-3.5-flash-lite` 무료 티어, 입력은 가상 시나리오만 (DEC-030). 평가 실행은 문장 사이 6초 간격(`evaluation/extraction/run_paced.py`) |
 | 기준 커밋 | GitHub 태그 `v1.0`(Release v1.0, 2026-11-30). 제출 직전 재확인: develop `abfa856`(2026-11-29) pytest 1798 passed, 계약·원문 동기화 검사 PASS, CI 성공 |
