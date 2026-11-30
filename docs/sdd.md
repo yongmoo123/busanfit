@@ -8,8 +8,8 @@ Software Design Document (SDD)
 |----|----|
 | 팀명 | 5팀 |
 | 팀원 | 김세민 / PM<br>이찬용 / 백엔드(데이터)<br>김영무 / 백엔드(AI·코스엔진)<br>배진호 / 프론트엔드 |
-| 버전 | v0.3 |
-| 작성일 | 2026-10-24 |
+| 버전 | v1.0 |
+| 작성일 | 2026-11-30 |
 | 담당교수 | 임한신 교수님 |
 
 # 문서 관리
@@ -19,21 +19,23 @@ Software Design Document (SDD)
 | 0.1 | 2026-10-24 | 김세민, 이찬용, 김영무, 배진호 | 초안 작성 (중간발표: 1~3장 확정, 4장 이후 초안) | \- | \- |
 | 0.2 | 2026-11-09 | 김세민, 이찬용, 김영무, 배진호 | 요구사항-설계 추적성 강화, 상세 설계 보완. 결정 반영: 1.4 단계별 지원 범위 신설, SQLite 전환(ADR-008, 5.2 타입, 그림 2-1·5-1·10-1 재작성), 장소 출처 복수(accessibility·stations source_id), 입력 오류 코드, LLM 실패·건강 정보 처리, 세션 종료 API-011 | DEC-001, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-012 | #5 |
 | 0.3 | 2026-11-21 | 김세민, 이찬용, 김영무, 배진호 | 스프린트 2 종료. 결정 반영: 1.4 단계별 지원 범위(제출본·향후), 5.2 카테고리·가격·원본 ID·필수 여부, 7.2 LLM 선정·수정 해석 규칙, 7.3 이동제약·부상·등급 판정, 7.4 503·NEEDS_INPUT 판정표, 10.1 로컬 시연 | DEC-013~030 | #16, #40, #53, #58, #60, #69 |
-| 1.0 | \[예정\] |  | 최종본 |  |  |
+| 1.0 | 2026-11-30 | 김세민, 이찬용, 김영무, 배진호 | 최종본: 11/22 이후 결정 반영(DEC-032~037), 2.3 중간발표 이후 수정사항(그림 2-2), 10.2 실제 CI·실행 환경, 4장 제출본 기준 클래스·시퀀스 그림(4-1(c)·4-2(b)), 12장 추적표 상태 칸, Strategy 제공자 목록, 대화형 수정·추천 이유 연결 설계, 구현 기록 단락 이동 | DEC-032~037 | #86, #91, #94, #97, #101, #102, #104, #105 |
 
 # 1. 설계 개요 (Design Overview)
 
 ## 1.1 목적 및 범위
 
-본 문서는 SRS v0.2에 정의된 부산핏의 요구사항을 실제 시스템 구조로 옮기기 위한 설계를 기술한다. 범위는 전체 아키텍처와 아키텍처 결정(2장), 컴포넌트 설계(3장), UML 상세 설계(4장), 데이터베이스(5장), REST API(6장), LLM 파이프라인(7장), 예외·보안·배포 설계(8~10장)이며, 설계의 핵심 원칙은 "LLM은 이해와 설명, 장소 선택과 시간 계산은 규칙 엔진"이다. 중간발표 기준으로 1~3장은 확정본이고, 4장 이후는 구현 진행에 따라 보완한다.
+본 문서는 SRS v1.0에 정의된 부산핏의 요구사항을 실제 시스템 구조로 옮기기 위한 설계를 기술한다. 범위는 전체 아키텍처와 아키텍처 결정(2장), 컴포넌트 설계(3장), UML 상세 설계(4장), 데이터베이스(5장), REST API(6장), LLM 파이프라인(7장), 예외·보안·배포 설계(8~10장)이며, 설계의 핵심 원칙은 "LLM은 이해와 설명, 장소 선택과 시간 계산은 규칙 엔진"이다. 중간발표 기준으로 1~3장은 확정본이고, 4장 이후는 구현 진행에 따라 보완한다.
 
 **추적성 원칙: 주요 설계 요소에는 관련 SRS 요구사항 ID(FR/NFR/AI-REQ)를 명시**
 
 ## 1.2 관련 문서
 
-- SRS v0.2 (01_요구사항명세서SRS_5팀_부산핏)
+- SRS v1.0 (01_요구사항명세서SRS_5팀_부산핏)
 
-- 프로젝트 계획서 v0.2
+- 프로젝트 계획서 v1.0
+
+- 테스트 및 품질 보고서(TQR) v1.0 (03_테스트보고서TQR_5팀_부산핏)
 
 - 한국관광공사 TourAPI 활용 매뉴얼, 공공데이터포털 각 데이터 명세, 카카오맵 JavaScript API 가이드, 기상청 단기예보 API 명세
 
@@ -54,14 +56,14 @@ Software Design Document (SDD)
 
 | 구분 | 스프린트 2 (11/10~11/22) | 제출본 (11/30 제출) | 향후 확장 |
 |----|----|----|----|
-| 권역 | 해운대 | 해운대, 일정상 가능하면 서면·광안리·남포 추가 | 서면·해운대·광안리·남포 (SRS 1.2) 중 제출본에 없는 권역 |
+| 권역 | 해운대 | 해운대·서면·광안리·남포 (DEC-032, 권역 중심 반경 1.5 km, DB v3 630곳) | 부산 다른 권역 |
 | 이동수단 | 도보(WALK)만 지원 | 도보(WALK)만 지원 | 도보·대중교통(PUBLIC)·자차(CAR) (SRS FR-002) |
 | 자차 | 자차 표현도 추출하되 `capabilities` 기준 미지원으로 안내 | 같음 | 주차장 표시(FR-017)·검색 반경 5km와 함께 추가 |
 | 기본 이동수단 | WALK (`source=DEFAULT`로 카드에 표시) | WALK | 대중교통(PUBLIC) (SRS FR-005, DEC-001) |
 | 지원 범위 안내 | 응답의 `capabilities`로 화면에 표시 | 같음 | 같음 |
 | 도보 검색 반경 | 권역 중심 기준 1.5km (설정값) | 같음 | 같음 |
 
-제출 일정 변경(DEC-028)으로 원래의 스프린트 3(대중교통·자차·권역 추가) 중 권역 확장만 제출본에 포함하고, 나머지는 향후 확장으로 둔다.
+제출 일정 변경(DEC-028)으로 원래의 스프린트 3(대중교통·자차·권역 추가) 중 권역 확장만 제출본에 포함하고, 나머지는 향후 확장으로 둔다. 날씨의 코스 반영(판정 모듈까지만 구현)과 고정 일정도 향후 확장으로 둔다(DEC-036).
 
 *관련 요구사항: FR-002, FR-005, FR-007, FR-008, FR-009, FR-017*
 
@@ -82,9 +84,30 @@ Software Design Document (SDD)
 | ADR-003 | 공공데이터 배치 수집 → 자체 DB 캐시 | API 호출 한도 회피, 응답 속도, 외부 장애 시 서비스 지속 | 데이터 최신성 저하(주 1회 갱신) | NFR-001, NFR-002 |
 | ADR-004 | 구조화 DB 검색 기반 근거 제공 (Vector DB 미사용) | 장소 데이터가 정형이라 필터 정확도가 높고, 출처 연결이 쉬움 | "분위기" 같은 모호한 선호 검색은 약함 → 확장 시 임베딩 검색 추가 | AI-REQ-01 |
 | ADR-005 | 비로그인 + 인메모리 세션 (TTL 30분) | 건강 관련 정보를 서버에 영구 저장하지 않음 | 서버 재시작 시 세션 소실, 수평 확장 시 Redis 필요 | NFR-003 |
-| ADR-006 | AIService 추상화 (Strategy) | 무료 티어(개발) → 유료 API(시연) 전환을 설정으로 처리 | 인터페이스 설계·테스트 비용 | NFR-006 |
+| ADR-006 | AIService 추상화 (Strategy) | LLM 제공자 교체를 설정으로 처리(제출본은 개발·시연·평가 모두 Gemini 무료 티어, 유료 전환은 향후, DEC-030) | 인터페이스 설계·테스트 비용 | NFR-006 |
 | ADR-007 | PostgreSQL + PostGIS — 대체됨(ADR-008, DEC-005) | 반경·동선 기반 공간 검색 | 설정 복잡도 (대안: SQLite + 좌표 계산) | NFR-001, FR-007 |
 | ADR-008 | SQLite + 애플리케이션 좌표 계산 (DEC-005) | 장소 데이터가 수천~1만 건 규모라 공간 인덱스의 성능 이점이 없고(전체 탐색도 수 ms), 설치가 필요 없어 로컬·CI·배포가 단순함 | 공간 질의 직접 구현(위경도 사각형 1차 필터 + 하버사인 2차 필터), 쓰기 동시성 약함(읽기 전용 서비스라 영향 없음), 데이터 갱신은 새 DB 파일 생성 후 교체 | NFR-001, FR-007 |
+
+
+## 2.3 중간발표 이후 수정사항
+
+중간발표(10/27) 설계는 위 그림 2-1과 ADR-001~008의 목표 구조다. 제출 일정 단축(DEC-028)과 개발 중 결정에 따라 제출본(v1.0)은 다음과 같이 바뀌었다. 목표 구조는 향후 확장에 그대로 쓴다.
+
+| 구분 | 중간발표 설계 | 제출본(v1.0) | 근거 |
+|---|---|---|---|
+| 배포 | 클라우드 VM + Docker Compose(nginx·api·batch) | 로컬 실행(FastAPI 서버 하나 + React/Vite), 배포는 향후 | DEC-028, 10.1절 |
+| LLM | 개발은 무료 티어, 시연은 유료 소형 모델(Claude Haiku·GPT-5 mini 중 선택) | 개발·시연·평가 모두 Google Gemini `gemini-3.5-flash-lite` 무료 티어, 가상 입력만. AIService 뒤라 교체 가능 | DEC-030 |
+| 오케스트레이션 | Orchestrator 하나가 Domain 컴포넌트를 순서대로 호출 | API 계층 아래 CourseService(코스 생성), 대화형 수정 서비스(빼기·바꾸기·체류 늘리기), ExplanationGenerator(추천 이유)로 분리. 추천 이유는 API가 코스 생성 뒤에 이어서 호출 | #23, #86, #102, 4.1절 그림 4-1(c) |
+| 날씨 | 코스 생성 시 WeatherProvider로 예보 조회, 실외 제외·감점 | 판정 모듈(COMP-12)만 구현, 코스 생성에는 연결하지 않음(`supportsWeather=false`) | DEC-034, DEC-036 |
+| 데이터 범위 | 부산 전역 수집, 주요 권역 시연 | 4개 권역(해운대·서면·광안리·남포) 중심 반경 1.5 km 안 630곳만 DB v3에 적재 | DEC-032 |
+| 이동수단 | 도보·대중교통·자차, 기본값 대중교통 | 도보만 지원, 기본값 도보. 대중교통·자차·편의시설은 향후 | DEC-028 |
+| DB | PostgreSQL + PostGIS | SQLite + 애플리케이션 좌표 계산(중간발표 전 확정) | ADR-008, DEC-005 |
+
+![](images/ppt-architecture.png)
+
+그림 2-2. 제출본(v1.0) 아키텍처. 노란색은 LLM을 쓰는 부분(조건 추출·대화형 수정 해석·추천 이유, 실패 시 규칙 파서·템플릿), 초록색은 규칙 엔진(후보 검색·일정 배치·검증·도보 이동시간), 회색 점선은 준비했지만 코스에 연결하지 않은 날씨 판정 모듈이다. 원본: `diagrams/ppt-architecture.mmd`
+
+*관련 결정: DEC-005, DEC-028, DEC-030, DEC-032, DEC-034, DEC-036*
 
 # 3. 컴포넌트 설계 (Component Design)
 
@@ -115,6 +138,10 @@ Software Design Document (SDD)
 
 그림 4-1(b). 도메인 모델 클래스 다이어그램 — 제약 프로필, 코스, 장소, 조정 제안·변경 연산
 
+![](images/sdd-4-1-class-course-engine.png)
+
+그림 4-1(c). 코스 생성 핵심 모듈 클래스 다이어그램 (제출본 코드 기준) — CourseService가 CandidateRetriever·CourseScheduler·CourseValidator·TravelTimeProvider·PlaceRepository 인터페이스에만 의존하고, 추천 이유는 ExplanationGenerator가 AIService를 통해 만든다. 원본: `diagrams/sdd-4-1-class-course-engine.mmd`
+
 *관련 요구사항: FR-002, FR-003, FR-005, FR-007~FR-010, FR-012, FR-014, FR-015, NFR-006*
 
 *관련 Use Case: UC-001, UC-002, UC-003, UC-005*
@@ -124,6 +151,10 @@ Software Design Document (SDD)
 ![](images/sdd/media/fig4_sequence1.png)
 
 그림 4-2. SD-01 조건 입력부터 코스 생성까지 (UC-001 → UC-002 → UC-003)
+
+![](images/sdd-4-2-sd01-course-generation.png)
+
+그림 4-2(b). SD-01 중 코스 생성 부분 (UC-003, 제출본 코드 기준) — 후보 검색, 정보 없는 장소 포함 동의 시 재확인(DEC-033), 배치·검증·재구성(최대 3회), 추천 이유 생성(실패 시 템플릿)·응답. 날씨는 코스 생성에 연결하지 않았다(DEC-036). 원본: `diagrams/sdd-4-2-sd01-course-generation.mmd`
 
 *관련 Use Case: UC-001, UC-002, UC-003 관련 요구사항: FR-001~FR-009, FR-012, FR-016, AI-REQ-01, AI-REQ-02, AI-REQ-05*
 
@@ -207,7 +238,7 @@ Software Design Document (SDD)
 | API-002 | POST | /api/chat | 조건 입력·제약 분석 | {sessionId, message} | {reply, questions\[\], profile, status} | FR-001~005 |
 | API-003 | PUT | /api/sessions/{id}/profile | 제약 확인·수정 | {profile} | {profile} | FR-006 |
 | API-004 | POST | /api/courses | 코스 생성 | {sessionId} | {course, suggestions\[\], warnings\[\], excludedUnknown} | FR-007~012, FR-016 |
-| API-005 | POST | /api/courses/{courseId}/adjust | 조정 제안·대화형 수정 (계획; FR-013·FR-014②는 API-003 전체 PUT → API-004 POST 사용) | {sessionId, chipId \| message} | {course, changes\[\], suggestions\[\]} | FR-013~015 |
+| API-005 | POST | /api/courses/{courseId}/adjust | 대화형 부분 수정(시작 연결 성공 후 활성, #32 계약) | {sessionId, expectedProfileRevision, message} | {status, course, profileRevision, changes, questions, suggestions, warnings, excludedUnknown, sessionExpiresAt, requestId} | FR-015 |
 | API-006 | GET | /api/places/{placeId} | 장소 상세·출처 | \- | {place, sources\[\], warnings\[\]} | FR-008, FR-012 |
 | API-007 | GET | /api/facilities?bbox=&types= | 주변 편의시설 | query | {facilities\[\]} | FR-017 |
 | API-008 | POST | /api/courses/{courseId}/share | 코스 공유 링크 생성 | {sessionId} | {shareUrl, expiresAt} | FR-019 |
@@ -216,6 +247,8 @@ Software Design Document (SDD)
 | API-011 | DELETE | /api/sessions/{sessionId} | 세션 종료(세션 데이터 즉시 폐기, DEC-009) | \- | 204 (이미 없는 세션도 204) | NFR-003 |
 
 # 7. AI / LLM / VLM 설계
+
+API-005 부분 수정 설계(AC-007·DEC-024·025·027): 세션 메모리에 마지막 코스와 구조화된 후속 질문만 보관하고 프로필 변경·만료·삭제 시 무효화한다. 수정 성공은 새 courseId, profileRevision은 유지한다. 생성/수정 저장 시 현재 프로필·코스 버전을 원자적으로 검사한다. REMOVE는 나머지 장소·순서·시각을 보존하고 연결 구간을 재계산한다. EXTEND_STAY는 앞 장소를 유지하고 뒤 장소의 시각만 필요한 만큼 민다. REPLACE는 사용자 확인 범위에 따라 모든 방문 시작·종료·체류시간을 고정하고 해당 슬롯에 들어가는 후보만 교체한다. DEC-035에 따라 교체 시각 재조정은 범위 밖이며 더 머무르기는 별도 EXTEND_STAY로 처리한다. 검증에 실패하면 기존 코스를 유지한다. 질문/미적용은 NEEDS_INPUT/NOT_APPLIED이며 일반 supportsCourseAdjustment는 실제 DB·검색·계산·승인 가중치 시작 연결이 성공한 뒤 true이며 실패 시 시작하지 않고 종료 시 false로 초기화한다. 주입 앱은 명시적 검증 설정 없이 기본 false다. FR-013 포함 동의는 기존 API-003→API-004 흐름을 사용한다. 계약·진호 연결 기준과 후속 검증 항목은 [#32 구현 참고](ISSUE32_COURSE_ADJUSTMENT.md)에 분리한다.
 
 ## 7.1 AI 파이프라인
 
@@ -229,18 +262,14 @@ Software Design Document (SDD)
 
 | **AI 요소** | **모델/서비스** | **역할** | **입력/출력** | **교체 가능성/추상화** | **관련 요구사항** |
 |----|----|----|----|----|----|
-| LLM (추출) | 개발·시연·평가: Gemini Flash 계열(무료 티어, 가상 입력만) / 향후 배포: Claude Haiku 5.5 또는 GPT-5 mini (DEC-030) | 제약 프로필 추출, 하드/소프트 태깅 | 대화 이력 Text → JSON(ConstraintProfile) | AIService.complete(), Provider 설정으로 교체 | FR-002, FR-003, AI-REQ-04, AI-REQ-06 |
+| LLM (추출) | 개발·시연·평가: Google Gemini `gemini-3.5-flash-lite`(무료 티어, 가상 입력만) / 향후 배포: Claude Haiku 5.5 또는 GPT-5 mini (DEC-030) | 제약 프로필 추출, 하드/소프트 태깅 | 대화 이력 Text → JSON(ConstraintProfile) | AIService.complete(), Provider 설정으로 교체 | FR-002, FR-003, AI-REQ-04, AI-REQ-06 |
 | LLM (수정 해석) | 동일 | 수정 요청 → 변경 연산 | 메시지 + 코스 요약(건강 정보는 범주값만, DEC-006) → JSON(ChangeOp) | 동일 | FR-015, AI-REQ-07 |
 | LLM (설명) | 동일 | 장소별 추천 이유 1~2문장 | 장소 정보 Context → Text | 동일, 실패 시 템플릿 대체 | FR-012, AI-REQ-01 |
 | VLM | 구현 범위 제외 (향후 동일 제공자의 멀티모달 모델) | 사진 분위기 분석 → 유사 장소 검색 | Image + Text → JSON(분위기 태그) | AIService에 completeWithImage() 추가로 확장 | 향후 확장 |
 
 ## 7.3 Prompt 설계
 
-FR-009 구현 보완: CourseService가 CandidateRetriever·TravelTimeProvider·PlaceRepository를 주입받아 CourseScheduler와 CourseValidator를 호출한다. 실제 검색/이동시간을 구현하지 않고 가짜 포트로 먼저 검증했다. 스케줄러는 DB·LLM을 호출하지 않고 검증기는 Repository에서 장소 사실을 다시 확인한다. 배치 초안 후 최대 3회 수리·재검증, 마지막 사실 재검사, API 반환 전 세션 revision/만료 재검사를 수행한다. 코스 경로·필드와 장소 2~6곳 제한은 기존 Course 계약을 유지한다. [#23 연결·검증 기록](ISSUE23_COURSES_IMPLEMENTATION.md).
-
-FR-005·006 보완: config/defaults.json을 서버 기본 체류시간 함수와 카드 안내가 공유한다. application/profile_support.py는 실제 후보 검색 연결·필드 검증 완료를 받은 뒤 지원 범위를 만드는 구성 경계이며 기본 앱은 비활성이다. #22의 검색·항목별 판정과 #23 스케줄러를 새로 구현하지 않았다. [이슈 #21 구현·후속 연결 기록](ISSUE21_DEFAULTS_IMPLEMENTATION.md).
-
-이슈 #20 구현: 추출 Provider는 취소 가능한 Gemini generateContent REST 어댑터이며 JSON 스키마·업무 의미를 검증한다. 실패 시 각 10초·1회 재시도 후 ChatRuleParser로 대체하고 COMP-02가 정책·revision을 처리한다. 기준 한국 날짜를 프롬프트에 제공하며 평가 시에는 평가셋 referenceNow를 고정한다. DEC-022의 영유아 질문 표시 이력·부분 동행은 메모리 세션에만 저장한다. 프론트는 실제 chat/profile API를 순차 호출한다. 일반 capabilities 활성화는 #21·#22의 기존 합의를 유지한다. [실행·검증 기록](ISSUE20_CHAT_IMPLEMENTATION.md).
+COMP-03 추출 근거 검사(FR-002·004, AI-REQ-06): JSON/업무 스키마 검증 뒤, 세션 병합 전에 현재 사용자 원문과 High 필드를 대조한다. 종료 근거 없는 timeWindow와 가족의 근거 없는 인원·영유아 여부는 미입력으로 돌리고 기존 DEC-021·022 확인 정책으로 처리한다. 완성 companions·부분 companionHints를 함께 검사하고 기존 USER 값·원문 비저장 원칙을 유지한다. 프롬프트만으로 추측 방지를 보장하지 않는다. 세부 범위·검증은 [#84 구현 참고](ISSUE84_EXTRACTION_EVIDENCE.md)로 분리한다.
 
 - System Prompt 목적: 용도별 3종으로 분리한다. ① 추출: "부산 놀거리 코스 서비스의 조건 분석기" 역할로, 지정 JSON 스키마의 필드만 채우고 언급 없는 필드는 null, 장소 추천 금지, "꼭·절대·못" 표현은 strength=HARD. ② 수정 해석: 코스 요약과 메시지를 받아 ChangeOp(REMOVE·REPLACE·EXTEND_STAY·INDOOR·INCLUDE_UNKNOWN) 하나로만 응답. 수정이 여러 개면 첫 번째만 만들고 나머지는 확인 질문으로 넘긴다(DEC-024). 조건 자체를 바꾸는 요청은 ChangeOp 대신 조건 변경으로 분류해 추출 경로로 보낸다(DEC-025). ③ 설명: 제공된 장소 필드만 근거로 1~2문장 작성, 새 장소·가격·시간 언급 금지.
 
@@ -331,13 +360,13 @@ FR-007·008 구현(#22): `retrieval/PlaceRetriever`가 CandidateRetriever를 구
 
 ## 10.2 CI/CD
 
-- Repository/Branch 전략: GitHub 단일 저장소(frontend/, backend/, batch/, docs/). main(배포) / develop(통합) / feature/\<FR-ID\>-\<기능명\> 브랜치.
+- Repository/Branch 전략: GitHub 단일 저장소(frontend/, backend/, pipelines/, contracts/, evaluation/, docs/). main(릴리스, v0.3·v1.0 태그) / develop(통합) / feature/\<FR-ID\>-\<기능명\> 브랜치.
 
-- Pull Request/Review 규칙: develop으로만 PR, 담당 외 팀원 1명 이상 승인 후 병합, PR 제목·커밋에 요구사항 ID(FR-xxx) 표기, CI 통과 필수.
+- Pull Request/Review 규칙: develop으로만 PR, 담당 외 팀원 1명 이상 승인과 CI 통과 후 작성자가 병합(DEC-028), PR 제목·커밋에 요구사항 ID(FR-xxx) 표기.
 
-- 자동 Build/Test: GitHub Actions — 백엔드 ruff 린트 + pytest(단위·통합, 하드 제약 위반 자동 검사 포함), 프론트엔드 eslint + 빌드, Docker 이미지 빌드. AI 평가 테스트셋은 수동 실행 스크립트로 분리(API 비용 관리).
+- 자동 Build/Test: GitHub Actions — Python 3.11·3.12에서 API 계약 검사(`contracts/validate_contract.py`·`validate_source_sync.py`)와 pytest(단위·통합, 하드 제약 위반 자동 검사 포함), 프론트엔드 eslint + 빌드. AI 평가 테스트셋은 수동 실행 스크립트로 분리(API 비용·무료 티어 한도 관리).
 
-- 배포 환경: 개발은 로컬 Docker Compose, 시연은 클라우드 VM(Ubuntu) Docker Compose. main 병합 시 이미지 빌드 후 수동 승인으로 배포한다.
+- 실행 환경: 제출본은 로컬 실행이다(Windows 원클릭 실행 파일, `docs/SUBMISSION_RUN.md`, DEC-037). 클라우드 VM·Docker Compose 배포는 10.1절의 향후 목표 구조다.
 
 *관련 요구사항: NFR-005, NFR-006, NFR-008 / GitHub 기반 프로젝트 수행(과제 필수조건)*
 
@@ -345,7 +374,7 @@ FR-007·008 구현(#22): `retrieval/PlaceRetriever`가 CandidateRetriever를 구
 
 | **패턴/원칙** | **적용 위치** | **적용 이유** | **관련 클래스/컴포넌트** | **관련 요구사항** |
 |----|----|----|----|----|
-| Strategy | AIService | LLM 제공자(무료→유료) 교체를 설정으로 처리 | AIService, GeminiProvider, ClaudeProvider, OpenAIProvider | NFR-006 |
+| Strategy | AIService | LLM 제공자(무료→유료) 교체를 설정으로 처리 | AIService, GeminiProvider(구현), FakeProvider(테스트) / 유료 제공자는 향후 추가 (DEC-030) | NFR-006 |
 | Adapter | DataCollector | 데이터셋마다 다른 형식(API·CSV·좌표계)을 공통 Place/Facility 모델로 변환 | TourApiAdapter, MetroCsvAdapter, ParkingAdapter | FR-020, NFR-009 |
 | Repository | PlaceRepository | 도메인 로직과 SQL·공간 질의 분리, 테스트 시 Mock 교체 | PlaceRepository | FR-007, NFR-006 |
 | Facade | CourseOrchestrator | 프론트엔드에 단순한 API를 제공하고 내부 파이프라인을 감춤 | CourseOrchestrator | FR-001, FR-009 |
@@ -357,49 +386,30 @@ FR-007·008 구현(#22): `retrieval/PlaceRetriever`가 CandidateRetriever를 구
 
 | **요구사항 ID** | **Use Case** | **아키텍처/컴포넌트** | **Class/DB** | **API** | **Sequence** | **Test Case** | **상태/비고** |
 |----|----|----|----|----|----|----|----|
-| FR-001 | UC-001 | COMP-01, COMP-02 | CourseOrchestrator | API-002 | SD-01 | TC-001 | Draft |
-| FR-002 | UC-001 | COMP-03, COMP-09 | ConstraintAnalyzer, ConstraintProfile | API-002 | SD-01 | TC-002, AI-TC-01 | Draft |
-| FR-003 | UC-001 | COMP-03 | Constraint | API-002 | SD-01 | TC-003, AI-TC-02 | Draft |
-| FR-004 | UC-001 | COMP-03, COMP-01 | ConstraintAnalyzer | API-002 | SD-01 | TC-004 | Draft |
-| FR-005 | UC-001, UC-002 | COMP-03 | Constraint / places.default_stay_min | API-002 | SD-01 | TC-005 | Draft |
-| FR-006 | UC-002 | COMP-01, COMP-02 | ConstraintProfile | API-003 | SD-01 | TC-006 | Draft |
-| FR-007 | UC-003 | COMP-04, COMP-10 | PlaceRetriever / places | API-004 | SD-01 | TC-007 | Draft |
-| FR-008 | UC-003, UC-006 | COMP-04, COMP-11 | Accessibility / accessibility | API-004, API-006 | SD-01 | TC-008 | Draft |
-| FR-009 | UC-003 | COMP-05, COMP-06, COMP-07 | CourseScheduler, CourseValidator | API-004 | SD-01 | TC-009 | Draft |
-| FR-010 | UC-003 | COMP-05 | Anchor, CourseItem | API-004 | SD-01 | TC-010 | Draft |
-| FR-011 | UC-004 | COMP-01 | Course | API-004 | \- | TC-011 | Draft |
-| FR-012 | UC-003, UC-006 | COMP-08 | ExplanationGenerator / data_sources | API-004, API-006 | SD-01 | TC-012 | Draft |
-| FR-013 | UC-005 | COMP-02, COMP-04 | Suggestion, ChangeOp | API-005 | SD-02 | TC-013 | Draft |
-| FR-014 | UC-005 | COMP-02, COMP-01 | Suggestion | API-004 | SD-01 | TC-014 | Draft |
-| FR-015 | UC-005 | COMP-03, COMP-05, COMP-07 | ChangeOp | API-005 | SD-02 | TC-015, AI-TC-04 | Draft |
-| FR-016 | UC-003 | COMP-12, COMP-04 | WeatherProvider / places.indoor | API-004 | SD-01 | TC-016 | Draft |
-| FR-017 | UC-004 | COMP-10, COMP-01 | facilities | API-007 | \- | TC-017 | Draft |
-| FR-018 | UC-001, UC-003 | COMP-03, COMP-05 | ConstraintAnalyzer, CourseScheduler | API-002, API-004 | SD-01 | TC-018 | Draft |
-| FR-019 | \- | COMP-02 | shared_courses | API-008, 009 | \- | TC-019 | Draft |
-| FR-020 | UC-007 | COMP-11 | DataCollector / batch_logs | API-010 | \- | TC-020 | Draft |
-| NFR-001 | \- | COMP-02 / Cache | 위경도 인덱스·하버사인 필터, 후보 상한 20 | \- | \- | TC-021 | Draft |
-| NFR-003 | \- | COMP-02 (SessionStore) | 세션 비저장 설계 | API-001, API-011 | \- | TC-023 | Draft |
-| NFR-006 | \- | COMP-09 | AIService (Strategy) | \- | \- | TC-024 | Draft |
-| AI-REQ-01 | UC-003 | COMP-07, COMP-08 / DB 근거 | places / data_sources | API-004 | SD-01 | TC-026, AI-TC-03 | Draft |
-| AI-REQ-05 | UC-003 | COMP-07 | CourseValidator | API-004 | SD-01 | TC-028, AI-TC-05 | Draft |
+| FR-001 | UC-001 | COMP-01, COMP-02 | CourseOrchestrator | API-002 | SD-01 | TC-001 | 구현 |
+| FR-002 | UC-001 | COMP-03, COMP-09 | ConstraintAnalyzer, ConstraintProfile | API-002 | SD-01 | TC-002, AI-TC-01 | 구현 |
+| FR-003 | UC-001 | COMP-03 | Constraint | API-002 | SD-01 | TC-003, AI-TC-02 | 구현 |
+| FR-004 | UC-001 | COMP-03, COMP-01 | ConstraintAnalyzer | API-002 | SD-01 | TC-004 | 구현 |
+| FR-005 | UC-001, UC-002 | COMP-03 | Constraint / places.default_stay_min | API-002 | SD-01 | TC-005 | 구현 (기본 이동수단 도보, DEC-028) |
+| FR-006 | UC-002 | COMP-01, COMP-02 | ConstraintProfile | API-003 | SD-01 | TC-006 | 구현 |
+| FR-007 | UC-003 | COMP-04, COMP-10 | PlaceRetriever / places | API-004 | SD-01 | TC-007 | 부분 구현 (예산 상한은 향후, DEC-028) |
+| FR-008 | UC-003, UC-006 | COMP-04, COMP-11 | Accessibility / accessibility | API-004, API-006 | SD-01 | TC-008 | 구현 (역 경유 조건은 대중교통과 함께 향후) |
+| FR-009 | UC-003 | COMP-05, COMP-06, COMP-07 | CourseScheduler, CourseValidator | API-004 | SD-01 | TC-009 | 부분 구현 (도보만, 대중교통·자차 향후, DEC-028) |
+| FR-010 | UC-003 | COMP-05 | Anchor, CourseItem | API-004 | SD-01 | TC-010 | 향후 (DEC-036) |
+| FR-011 | UC-004 | COMP-01 | Course | API-004 | \- | TC-011 | 구현 |
+| FR-012 | UC-003, UC-006 | COMP-08 | ExplanationGenerator / data_sources | API-004, API-006 | SD-01 | TC-012 | 구현 |
+| FR-013 | UC-005 | COMP-02, COMP-04 | Suggestion, ChangeOp | API-005 | SD-02 | TC-013 | 구현 (명시적 동의, DEC-033) |
+| FR-014 | UC-005 | COMP-02, COMP-01 | Suggestion | API-004 | SD-01 | TC-014 | 부분 구현 (①② 구현, ③ 날씨 향후, DEC-036) |
+| FR-015 | UC-005 | COMP-03, COMP-05, COMP-07 | ChangeOp | API-005 | SD-02 | TC-015, AI-TC-04 | 구현 (빼기·바꾸기·체류 늘리기, 실내로는 향후) |
+| FR-016 | UC-003 | COMP-12, COMP-04 | WeatherProvider / places.indoor | API-004 | SD-01 | TC-016 | 부분 구현 (판정 모듈만, 코스 반영 향후, DEC-036) |
+| FR-017 | UC-004 | COMP-10, COMP-01 | facilities | API-007 | \- | TC-017 | 향후 (DEC-028) |
+| FR-018 | UC-001, UC-003 | COMP-03, COMP-05 | ConstraintAnalyzer, CourseScheduler | API-002, API-004 | SD-01 | TC-018 | 구현 (DEC-029) |
+| FR-019 | \- | COMP-02 | shared_courses | API-008, 009 | \- | TC-019 | 향후 (DEC-028) |
+| FR-020 | UC-007 | COMP-11 | DataCollector / batch_logs | API-010 | \- | TC-020 | 구현 (수동 배치 적재, 주기 갱신·배포는 향후) |
+| NFR-001 | \- | COMP-02 / Cache | 위경도 인덱스·하버사인 필터, 후보 상한 20 | \- | \- | TC-021 | 구현 (측정 결과는 테스트 보고서) |
+| NFR-003 | \- | COMP-02 (SessionStore) | 세션 비저장 설계 | API-001, API-011 | \- | TC-023 | 구현 |
+| NFR-006 | \- | COMP-09 | AIService (Strategy) | \- | \- | TC-024 | 구현 |
+| AI-REQ-01 | UC-003 | COMP-07, COMP-08 / DB 근거 | places / data_sources | API-004 | SD-01 | TC-026, AI-TC-03 | 구현 |
+| AI-REQ-05 | UC-003 | COMP-07 | CourseValidator | API-004 | SD-01 | TC-028, AI-TC-05 | 구현 (평가 결과는 테스트 보고서) |
 
 *※ 초기 설계 단계에서는 미정 요소를 비워둘 수 있으며, 구현·테스트가 진행되면서 API/Class/Test Case 매핑을 보완합니다.*
-
-## 구현 보완 기록 — FR-002·006·018 / DEC-019~021 (2026-11-11)
-
-COMP-02/03의 application/condition_policy.py는 부분 추출을 기존 프로필과 병합하고 미확인 항목을 세션 내부 pending_fields에 유지한다. 외부 응답 필드는 늘리지 않는다. 질문은 최대 2개이며 코스 진입은 SessionStore.begin_course의 최신 revision·READY 검사를 거친다. 실제 코스 엔진은 아직 미연결이다. AIService·규칙 파서·유모차 정규화는 PR #17, 계약·HTTP 연결은 PR #13으로 구분한다. 구현 상세와 단독/통합 검증, 활성화 계획은 [구현 기록](ISSUE6_8_IMPLEMENTATION.md)을 참조한다. PM의 DEC-019~021은 확정이며 결정 기록 PR #18·SDD 정책 상세 PR #40의 병합 상태와 구분한다.
-
-
-## FR-012 구현 추적 (2026-11-16)
-
-이슈 #25의 COMP-08/API-006을 구현했다. 검증된 최종 코스에서만 구조화 근거를 선택하고 시스템이1~2문장·숫자를 조립한다. 실패 시TEMPLATE/AI_FALLBACK을 사용한다. 사용자 원문·세션·전체 프로필은 설명에 보내지 않으며 개요는200자로 제한한다. GET /api/places/{placeId}는 기존 PlaceResponse로 장소·출처·정보 없음·공공데이터 고지를 반환하며 없는 장소404와 저장소 오류500을 구분한다. 코스와 상세의 Place/Source 변환을 공통화했다. 실제 DB·모델·UI-04 연결과 인수 검증은 후속이다. [구현·검증 기록](ISSUE25_EXPLANATIONS_IMPLEMENTATION.md).
-
-
-## FR-014 ① 구현 추적 (2026-11-17)
-
-이슈 #26 서버 제안 생성을 구현했다. 최종 적용 프로필의 DEFAULT·값 있음·capabilities 지원 항목에서 기존 카드 EDIT_PROFILE을 최대 3개 만든다. 클릭으로 값을 자동 변경하거나 하드 제약을 완화하지 않으며 사용자 카드 저장 후 새 revision으로 재생성한다. 체류시간은 이번 범위에서 제외했다. 정보 없음·날씨·부분 수정 및 프론트 칩·화면 캡처는 후속이다. [구현·검증·인계 기록](ISSUE26_SUGGESTIONS_IMPLEMENTATION.md).
-
-
-## FR-018 구현 추적 (2026-11-17, 이슈 #27)
-
-동행 카테고리 점수 함수와 가중치 제안 설정을 구현해 가상 후보로 검증했다. 가족 관광·전시·공원 우대 방향은 DEC-013을 따르지만 수치·다른 동행 매핑·실내 대비 계수는 PM 미확정이다. 일반 경로에는 활성화하지 않고 기존 default_score를 유지한다. 가격·분위기·야경·활동성·인원 적합성을 추정하지 않으며 하드 필터·검증기·영유아 유모차·부상 규칙을 유지한다. [제안 표](proposals/issue-27-companion-weights.md), [구현·검증 기록](ISSUE27_COMPANION_SCORING_IMPLEMENTATION.md).

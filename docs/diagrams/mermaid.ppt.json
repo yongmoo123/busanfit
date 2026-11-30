@@ -1,0 +1,25 @@
+{
+  "theme": "default",
+  "themeVariables": {
+    "fontFamily": "Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif",
+    "fontSize": "26px"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis"
+  },
+  "sequence": {
+    "actorFontSize": 30,
+    "messageFontSize": 30,
+    "noteFontSize": 28,
+    "actorMargin": 30,
+    "boxMargin": 6,
+    "messageMargin": 22,
+    "mirrorActors": false,
+    "useMaxWidth": false,
+    "width": 130
+  },
+  "class": {
+    "useMaxWidth": false
+  }
+}
